@@ -1,37 +1,97 @@
-# EV-soc-battery-ei-lstm-kf
+# Uncertainty Quantification and Robustness Benchmarking for SOC Estimation
 
-Code, trained models, and datasets associated with the paper  
-**“State-of-Charge Estimation in Li-ion Batteries Using EI-LSTM and Kalman Filtering.”**
+This repository contains the code (Jupyter notebooks) supporting the paper:
 
----
+> Matiolli, G., Maia da Silva, P., Furlan de Oliveira, V., Asano, P. T. L., Lins, R. G. (2026).
+> **"Uncertainty Quantification and Robustness Benchmarking for State-of-Charge Estimation: 
+> Beyond Point-Wise Accuracy"**. *Journal of Energy Storage*. (Under review)
 
-## Running the EI-LSTM + Kalman SOC Notebook in Google Colab
+## Overview
 
-All experiments reported in the paper can be reproduced directly in Google Colab using the notebook below.
+This work proposes a systematic framework that quantifies and recalibrates uncertainty 
+in hybrid LSTM-Kalman SOC estimators. We compare four UQ methods and adapt Temperature 
+Scaling for post-hoc recalibration of Kalman prediction intervals, evaluated on the 
+public CALCE benchmark across ten unseen test conditions.
 
-[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/guimatiolli/EV-soc-battery-ei-lstm-kf/blob/main/code/code_soc_lstm_kfs.ipynb)
+## Key Findings
 
-This notebook is Colab-ready and automatically:
-- clones the repository,
-- loads the trained EI-LSTM model and scalers,
-- applies the Kalman-based post-processing methods (KF_global, KF_adapt, and UKF),
-- computes performance and computational metrics,
-- and generates the figures and tables reported in the paper.
+- Raw Kalman covariance is severely under-confident: PICP = 0.31 vs 0.95 nominal target
+- Temperature Scaling improves PICP from 0.31 to 0.82 with a single scalar parameter
+- MC Dropout achieves PICP = 0.91 with the highest worst-case coverage (0.85)
+- Three failure regimes identified: stochastic, systematic, and communication-failure
+- A conservative leakage-free retraining (v2) preserves the qualitative UQ hierarchy
 
----
+## Repository Contents
 
-## Predictive Models Benchmark Notebook
+This repository contains the Jupyter notebooks used to produce all results, tables, 
+and figures reported in the paper:
 
-The notebook below executes the benchmarking pipeline across multiple predictive models and highlights the LSTM as the selected model based on performance and computational criteria.
+| Notebook | Purpose |
+|----------|---------|
+| `JES_experiments.ipynb` | Main experimental pipeline (training, evaluation, UQ) |
+| `JES_uq_advanced.ipynb` | Advanced UQ analyses (worst-case, regime-conditional, sensor) |
+| `JES_retrain.ipynb` | Leakage-free v2 retraining |
+| `JES_deep_ensemble.ipynb` / `JES_deep_ensemble_v2.ipynb` | Deep Ensemble experiments |
+| `JES_figure2.ipynb` | Generation of paper figures |
+| `JES_finalize_paper.ipynb` | Final aggregation of tables and figures |
+| `code_soc_lstm_kf*.ipynb` | Baseline LSTM-Kalman implementation |
+| `Models.ipynb` | Predictive model benchmarking |
 
-[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/guimatiolli/EV-soc-battery-ei-lstm-kf/blob/main/code/Models.ipynb)
+## Requirements
 
-This notebook allows:
-- comparative evaluation of different predictive architectures,
-- analysis of accuracy and robustness,
-- and justification of the LSTM selection adopted in the proposed methodology.
+- Python 3.10+
+- TensorFlow 2.13+
+- NumPy, Pandas, scikit-learn, matplotlib, scipy
+- Jupyter Notebook or JupyterLab
 
----
+## Data Availability
 
-## Repository Structure
+The experimental data is publicly available from the CALCE Battery Research Group:  
+**https://web.calce.umd.edu/batteries/data.htm**
 
+Download the A123 battery data (DST, FUDS, US06 cycles at 10°C, 20°C, 25°C, 30°C, 40°C) 
+and place it in a local `data/` directory before running the notebooks.
+
+## Trained Models
+
+Trained Keras models (the original EI-LSTM, the leakage-free v2 retrained model, 
+and the Deep Ensemble members) and the Min-Max scalers are available from the 
+corresponding author upon reasonable request.
+
+## Citation
+
+If you use this code or findings in your research, please cite:
+
+```bibtex
+@article{Matiolli2026SOC,
+  title={Uncertainty Quantification and Robustness Benchmarking for State-of-Charge 
+         Estimation: Beyond Point-Wise Accuracy},
+  author={Matiolli, Guilherme and Maia da Silva, Priscila and 
+          Furlan de Oliveira, Vitor and Asano, Patr{\'i}cia T. L. 
+          and Lins, Romulo G.},
+  journal={Journal of Energy Storage},
+  year={2026},
+  note={Under review}
+}
+```
+
+## Acknowledgments
+
+This work was supported by FUNDEP/Rota 2030 — Linha V (Grant No. 27192*65), under 
+the project "Aplicação de algoritmos de inteligência artificial para a estimação 
+do estado de carga e do estado de saúde de baterias de íon-lítio para veículos 
+elétricos". R. G. Lins gratefully acknowledges the support of the Alexander von 
+Humboldt Foundation through an Experienced Researcher Fellowship at the Institute 
+for Machine Tools and Factory Management (IWF), Technische Universität Berlin, 
+hosted by Prof. Dr.-Ing. Rainer Stark.
+
+The authors thank the CALCE Battery Research Group at the University of Maryland 
+for making the experimental dataset publicly available.
+
+## License
+
+MIT License — see [LICENSE](LICENSE) file.
+
+## Contact
+
+**Romulo G. Lins** (corresponding author): romulo.lins@ufabc.edu.br
